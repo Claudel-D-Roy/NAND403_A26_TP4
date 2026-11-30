@@ -63,6 +63,7 @@ class ExportUI(QWidget):
         grid_naming.setColumnStretch(2,1)
 
         main_layout.addWidget(group_naming)
+        
         self.checkbox_prefix_mesh.toggled.connect(self.on_mesh_toggled)
         self.edit_prefix_mesh.textChanged.connect(self.on_mesh_text_changed)
 
@@ -76,6 +77,7 @@ class ExportUI(QWidget):
         self.label_freeze = QLabel("Freeze Transforms")
         self.button_freeze = QPushButton("Apply")
         self.button_freeze.clicked.connect(self.apply_freeze)
+       
         grid_preparation = QGridLayout(group_preparation)
 
         grid_preparation.addWidget(self.label_freeze, 0, 0)
@@ -196,11 +198,16 @@ class ExportUI(QWidget):
                 cmds.rename(mat, prefix + mat)
     #-----------------------------------------------------------------------------
     
-    
-    
+    #--------------------Freeze-Transform-----------------------------------------
     def apply_freeze(self):
-        pass #todo
+        objects = cmds.ls(selection=True, type="transform")
+        if not objects:
+            cmds.warning("Select at least one object to freeze.")
+            return
+        cmds.makeIdentity(objects, apply=True, translate=True, rotate=True, scale=True, normal=0)
+    #-----------------------------------------------------------------------------
 
+    
     def apply_analyze(self):
         self.results.setEnabled(True) #todo
 
